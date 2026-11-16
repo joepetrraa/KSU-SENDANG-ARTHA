@@ -9,3 +9,160 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+/* =========================================
+   ROADMAP KOLEKTIBILITAS KSU SENDANG ARTHA
+========================================= */
+
+.col-roadmap {
+    margin: 35px 0 42px;
+    padding: 25px;
+    border: 1px solid #e5dccb;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.col-roadmap__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.col-roadmap__header .judul-bagian {
+    margin: 7px 0;
+}
+
+.col-roadmap__description {
+    color: #887f70;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.col-roadmap__tag {
+    padding: 8px 13px;
+    border-radius: 30px;
+    background: #e9e8dc;
+    color: #596044;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.col-roadmap__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.col-step {
+    padding: 18px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    min-width: 0;
+}
+
+.col-step__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.col-step__number {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    opacity: .75;
+}
+
+.col-step__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.col-step__label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.col-step h3 {
+    font-size: 16px;
+    margin: 9px 0;
+    color: #302e29;
+}
+
+.col-step p {
+    color: #777267;
+    font-size: 12px;
+    line-height: 1.7;
+    min-height: 62px;
+}
+
+.col-step__action {
+    display: inline-block;
+    margin-top: 9px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.col-step--mbm {
+    background: #f0f0ed;
+    border-color: #deded8;
+    color: #667085;
+}
+
+.col-step--1 {
+    background: #e9effa;
+    border-color: #d6e0f0;
+    color: #365c96;
+}
+
+.col-step--2 {
+    background: #fbe9e7;
+    border-color: #f1d4d0;
+    color: #a43b3b;
+}
+
+.col-step--3 {
+    background: #fceedf;
+    border-color: #f0dfc7;
+    color: #a45d25;
+}
+
+.col-roadmap__footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #e5dccb;
+    font-size: 11px;
+    color: #817968;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .col-roadmap__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .col-roadmap {
+        padding: 17px;
+    }
+
+    .col-roadmap__header {
+        flex-direction: column;
+    }
+
+    .col-roadmap__grid {
+        grid-template-columns: 1fr;
+    }
+}
