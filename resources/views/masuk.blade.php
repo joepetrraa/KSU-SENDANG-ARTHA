@@ -344,14 +344,23 @@
             </a>
         </div>
 
-        {{-- Daftar --}}
-        <p class="info-akun info-akun--atas">
-            Belum punya akun?
-            <a class="daftar" href="{{ Route::has('register') ? route('register') : '#' }}">Daftar</a>
-        </p>
+       
+{{-- Pilihan Pendaftaran --}}
+<div class="info-akun info-akun--atas">
+    <p>Belum memiliki akun?</p>
 
-        <p class="info-akun">Username: admin@ksu.id | Pw : admin123</p>
-    </main>
-</body>
+    <p>
+        <a class="daftar" href="{{ route('anggota.register') }}">
+            Daftar sebagai Anggota
+        </a>
+    </p>
+
+    <p>
+        <a class="daftar" href="{{ route('admin.register') }}">
+            Daftar sebagai Admin
+        </a>
+    </p>
+</div>
+
 
 </html>

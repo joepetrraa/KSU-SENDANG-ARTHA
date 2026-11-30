@@ -500,34 +500,115 @@
      BOBOT KRITERIA
 ======================================== --}}
 
+<style>
+    .daftar-bobot {
+        list-style: none;
+        padding: 0;
+        margin-top: 18px;
+    }
+
+    .daftar-bobot li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 18px;
+        border-bottom: 1px solid #e5dccb;
+        background: rgba(255, 255, 255, 0.28);
+    }
+
+    .daftar-bobot li:first-child {
+        border-radius: 9px 9px 0 0;
+    }
+
+    .daftar-bobot li:last-child {
+        border-bottom: none;
+        border-radius: 0 0 9px 9px;
+    }
+
+    .daftar-bobot li span {
+        color: #594b3b;
+        font-size: 13px;
+    }
+
+    .daftar-bobot li strong {
+        color: #302e29;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: right;
+    }
+
+    .catatan-bobot {
+        color: #887f70;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-top: 8px;
+    }
+</style>
+
 <section class="reveal">
 
     <h2 class="judul-bagian">
-        Bobot kriteria
+        Nilai kriteria
     </h2>
 
-    <p class="catatan">
-        Bobot dapat disesuaikan di
-        <code>app/Services/Dss/CollectionRanker.php</code>.
-        Semua kriteria bersifat benefit — nilai lebih besar
-        berarti prioritas lebih tinggi.
+    <p class="catatan-bobot">
+        Nilai kriteria pinjaman dengan prioritas penagihan tertinggi
+        berdasarkan perhitungan metode SAW.
     </p>
 
-    <ul class="daftar-bobot">
+    @if (count($peringkat) > 0)
 
-        @foreach ($kriteria as $k)
+        @php
+            $contoh = $peringkat[0];
+        @endphp
+
+        <ul class="daftar-bobot">
 
             <li>
-                <span>{{ $k['label'] }}</span>
-
+                <span>Nilai tunggakan (Rp)</span>
                 <strong>
-                    {{ number_format($k['bobot'] * 100, 0) }}%
+                    {{ format_rp_penuh($contoh['nilai']['tunggakan']) }}
                 </strong>
             </li>
 
-        @endforeach
+            <li>
+                <span>Lama keterlambatan (hari)</span>
+                <strong>
+                    {{ $contoh['nilai']['hari_telat'] }} hari
+                </strong>
+            </li>
 
-    </ul>
+            <li>
+                <span>Riwayat keterlambatan (kali)</span>
+                <strong>
+                    {{ $contoh['nilai']['riwayat'] }} kali
+                </strong>
+            </li>
+
+            <li>
+                <span>Sisa kewajiban (Rp)</span>
+                <strong>
+                    {{ format_rp_penuh($contoh['nilai']['sisa']) }}
+                </strong>
+            </li>
+
+            <li>
+                <span>Probabilitas gagal bayar</span>
+                <strong>
+                    {{ number_format($contoh['nilai']['risiko'] * 100, 1, ',', '.') }}%
+                </strong>
+            </li>
+
+        </ul>
+
+    @else
+
+        <p class="catatan-bobot">
+            Belum ada data pinjaman untuk ditampilkan.
+        </p>
+
+    @endif
 
 </section>
 
