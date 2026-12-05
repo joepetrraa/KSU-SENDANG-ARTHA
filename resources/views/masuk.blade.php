@@ -268,10 +268,21 @@
 <body class="halaman-masuk">
     <main class="kartu-masuk">
         <div class="kepala">
-            <span class="monogram" aria-hidden="true">KSA</span>
+
+            <img src="{{ asset('images/logo-ksu.png') }}"
+                 alt="Logo KSU Sendang Artha"
+                 style="width: 80px;
+                        height: 80px;
+                        object-fit: contain;
+                        margin-bottom: 8px;">
+
             <h1 class="judul">Selamat datang<br>kembali.</h1>
-            <p class="catatan">Masuk untuk membuka ruang kerja prediksi gagal bayar dan prioritas penagihan KSU
-                Sendang Artha.</p>
+
+            <p class="catatan">
+                Masuk untuk membuka ruang kerja prediksi gagal bayar
+                dan prioritas penagihan KSU Sendang Artha.
+            </p>
+
         </div>
 
         <form method="POST" action="{{ route('login') }}">

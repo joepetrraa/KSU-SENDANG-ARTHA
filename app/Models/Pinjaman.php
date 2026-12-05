@@ -21,10 +21,22 @@ class Pinjaman extends Model
     public const STATUS_LUNAS = 'lunas';
     public const STATUS_GAGAL = 'gagal';
 
+    /**
+     * Ketentuan bunga tetap koperasi.
+     */
+    public const BUNGA_TETAP = 2.00;
+
+    /**
+     * Metode perhitungan bunga.
+     */
+    public const BUNGA_FLAT_TOTAL = 'flat_total';
+    public const BUNGA_FLAT_BULANAN = 'flat_bulanan';
+
     protected $casts = [
         'tanggal_mulai' => 'date',
         'tanggal_keputusan' => 'date',
         'jaminan' => 'boolean',
+        'bunga_persen' => 'decimal:2',
     ];
 
     /**
@@ -44,7 +56,7 @@ class Pinjaman extends Model
     }
 
     /**
-     * Memeriksa apakah pengajuan masih menunggu keputusan.
+     * Memeriksa apakah pengajuan masih menunggu.
      */
     public function menungguPersetujuan(): bool
     {
@@ -52,13 +64,14 @@ class Pinjaman extends Model
     }
 
     /**
-     * Memeriksa apakah pinjaman sudah disetujui dan berjalan.
+     * Memeriksa apakah pinjaman sudah disetujui.
      */
     public function sudahDisetujui(): bool
     {
         return in_array($this->status, [
             self::STATUS_BERJALAN,
             self::STATUS_LUNAS,
+            self::STATUS_GAGAL,
         ], true);
     }
 
@@ -71,18 +84,113 @@ class Pinjaman extends Model
     }
 
     /**
-     * Angsuran bulanan:
-     * plafon + bunga flat total, dibagi tenor.
+     * Menentukan apakah menggunakan bunga bulanan.
+     *
+     * Pinjaman lama tetap menggunakan flat total
+     * agar kewajiban sebelumnya tidak berubah.
      */
-    public function angsuranBulanan(): float
+    public function menggunakanBungaBulanan(): bool
     {
-        if ($this->tenor_bulan <= 0) {
+        return ($this->metode_bunga ?? self::BUNGA_FLAT_TOTAL)
+            === self::BUNGA_FLAT_BULANAN;
+    }
+
+    /**
+     * Mengambil persentase bunga pinjaman.
+     */
+    public function persentaseBunga(): float
+    {
+        if ($this->menggunakanBungaBulanan()) {
+            return self::BUNGA_TETAP;
+        }
+
+        return (float) $this->bunga_persen;
+    }
+
+    /**
+     * Menghitung pokok angsuran setiap bulan.
+     *
+     * Rumus:
+     * Pokok pinjaman / tenor.
+     */
+    public function pokokBulanan(): float
+    {
+        $tenor = (int) $this->tenor_bulan;
+
+        if ($tenor <= 0) {
             return 0;
         }
 
+        return (float) $this->jumlah_pinjaman / $tenor;
+    }
+
+    /**
+     * Menghitung bunga setiap bulan.
+     */
+    public function bungaBulanan(): float
+    {
+        $tenor = (int) $this->tenor_bulan;
+
+        if ($tenor <= 0) {
+            return 0;
+        }
+
+        $pokok = (float) $this->jumlah_pinjaman;
+        $bunga = $this->persentaseBunga() / 100;
+
+        if ($this->menggunakanBungaBulanan()) {
+            return $pokok * $bunga;
+        }
+
+        // Perhitungan untuk pinjaman lama.
+        return ($pokok * $bunga) / $tenor;
+    }
+
+    /**
+     * Menghitung total bunga selama tenor.
+     */
+    public function totalBunga(): float
+    {
+        $tenor = (int) $this->tenor_bulan;
+
+        if ($tenor <= 0) {
+            return 0;
+        }
+
+        return $this->bungaBulanan() * $tenor;
+    }
+
+    /**
+     * Menghitung total kewajiban pokok dan bunga.
+     */
+    public function totalKewajiban(): float
+    {
         return (float) $this->jumlah_pinjaman
-            * (1 + (float) $this->bunga_persen / 100)
-            / $this->tenor_bulan;
+            + $this->totalBunga();
+    }
+
+    /**
+     * Menghitung angsuran setiap bulan.
+     *
+     * Rumus bunga flat bulanan:
+     * (Pokok / tenor) + (Pokok x 2%).
+     */
+    public function angsuranBulanan(): float
+    {
+        if ((int) $this->tenor_bulan <= 0) {
+            return 0;
+        }
+
+        return $this->pokokBulanan()
+            + $this->bungaBulanan();
+    }
+
+    /**
+     * Menghitung total pembayaran angsuran.
+     */
+    public function totalTerbayar(): float
+    {
+        return (float) $this->angsuran->sum('jumlah_bayar');
     }
 
     /**
@@ -96,15 +204,19 @@ class Pinjaman extends Model
         }
 
         return (int) $this->angsuran
-            ->where('jatuh_tempo', '<', now()->startOfDay())
+            ->filter(fn ($a) =>
+                $a->jatuh_tempo &&
+                $a->jatuh_tempo->lt(now()->startOfDay())
+            )
             ->sum(fn ($a) => max(
                 0,
-                (float) $a->jumlah_tagihan - (float) $a->jumlah_bayar
+                (float) $a->jumlah_tagihan
+                    - (float) $a->jumlah_bayar
             ));
     }
 
     /**
-     * Hari keterlambatan terlama dari angsuran belum lunas.
+     * Hari keterlambatan terlama.
      */
     public function hariTelatTerlama(): int
     {
@@ -123,13 +235,14 @@ class Pinjaman extends Model
 
         return $palingAwal
             ? (int) $palingAwal->jatuh_tempo
+                ->copy()
                 ->startOfDay()
                 ->diffInDays(now()->startOfDay())
             : 0;
     }
 
     /**
-     * Alias untuk kebutuhan perhitungan COL otomatis.
+     * Alias untuk kebutuhan COL otomatis.
      */
     public function hariTerlambat(): int
     {
@@ -138,8 +251,6 @@ class Pinjaman extends Model
 
     /**
      * Menentukan kolektibilitas otomatis.
-     *
-     * Aturan awal harus disesuaikan dengan kebijakan koperasi.
      */
     public function kolektibilitasOtomatis(): int
     {
@@ -169,42 +280,54 @@ class Pinjaman extends Model
     }
 
     /**
-     * Perkiraan sisa pokok pinjaman.
+     * Menghitung perkiraan sisa pokok pinjaman.
      *
-     * Asumsi pokok dibayar merata setiap bulan dan
-     * pembayaran parsial dialokasikan proporsional.
+     * Pembayaran parsial dialokasikan secara
+     * proporsional antara pokok dan bunga.
      */
     public function sisaPokok(): float
     {
-        if (!$this->sudahDisetujui() || $this->tenor_bulan <= 0) {
+        if (
+            !$this->sudahDisetujui() ||
+            (int) $this->tenor_bulan <= 0
+        ) {
             return 0;
         }
 
-        $pokokPerAngsuran =
-            (float) $this->jumlah_pinjaman / $this->tenor_bulan;
+        $pokokPerAngsuran = $this->pokokBulanan();
 
-        $sisaPokok = 0;
+        $pokokTerbayar = 0;
 
         foreach ($this->angsuran as $a) {
             if ((float) $a->jumlah_tagihan <= 0) {
                 continue;
             }
 
-            $proporsiTerbayar = min(
-                1,
-                (float) $a->jumlah_bayar /
-                (float) $a->jumlah_tagihan
+            $proporsiTerbayar = max(
+                0,
+                min(
+                    1,
+                    (float) $a->jumlah_bayar /
+                    (float) $a->jumlah_tagihan
+                )
             );
 
-            $sisaPokok += $pokokPerAngsuran
-                * (1 - $proporsiTerbayar);
+            $pokokTerbayar += $pokokPerAngsuran
+                * $proporsiTerbayar;
         }
 
-        return round($sisaPokok, 2);
+        return round(
+            max(
+                0,
+                (float) $this->jumlah_pinjaman
+                    - $pokokTerbayar
+            ),
+            2
+        );
     }
 
     /**
-     * Perkiraan sisa kewajiban pokok dan bunga.
+     * Menghitung sisa kewajiban pokok dan bunga.
      */
     public function sisaPinjaman(): float
     {
@@ -212,12 +335,22 @@ class Pinjaman extends Model
             return 0;
         }
 
-        $total = (float) $this->jumlah_pinjaman
-            * (1 + (float) $this->bunga_persen / 100);
+        // Gunakan jadwal angsuran yang sudah dibuat
+        // agar sesuai dengan pembulatan tagihan.
+        if ($this->angsuran->isNotEmpty()) {
+            return (float) $this->angsuran->sum(
+                fn ($a) => max(
+                    0,
+                    (float) $a->jumlah_tagihan
+                        - (float) $a->jumlah_bayar
+                )
+            );
+        }
 
         return max(
             0,
-            $total - (float) $this->angsuran->sum('jumlah_bayar')
+            $this->totalKewajiban()
+                - $this->totalTerbayar()
         );
     }
 }
