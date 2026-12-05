@@ -8,12 +8,18 @@
         <h1 class="judul-besar">Anggota koperasi.</h1>
     </div>
     <form class="pencarian" method="GET" action="{{ route('anggota') }}">
+            <a class="tombol" href="{{ route('anggota.create') }}">
+                + Tambah Anggota
+            </a>
         <input class="lahan" type="search" name="q" value="{{ $cari }}" placeholder="Cari nama atau kode anggota…" aria-label="Cari anggota">
         <button class="tombol" type="submit">Cari</button>
     </form>
 </section>
 
 <section class="reveal">
+        @if (session('success'))
+            <p role="status">{{ session('success') }}</p>
+        @endif
     <table class="ledger">
         <thead><tr><th>Kode</th><th>Nama</th><th>Pekerjaan</th><th>Penghasilan / bln</th><th>Bergabung</th><th>Pinjaman aktif</th><th>Plafon aktif</th></tr></thead>
         <tbody>
