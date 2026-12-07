@@ -46,7 +46,7 @@
     </div>
 </section>
 
-{{-- ANALISIS NPL --}}
+{{-- ANALISIS NPL DAN TAHAPAN PEMANTAUAN --}}
 <section class="panel utama reveal">
     <div>
         <p class="alineja">Analisis kualitas kredit</p>
@@ -68,26 +68,37 @@
         </p>
 
         <p class="catatan">
-            Pinjaman bermasalah terdiri dari COL 3, COL 4, dan COL 5.
+            Rasio NPL memakai klasifikasi kualitas kredit COL 1–5.
+            Dalam perhitungan ini, pinjaman bermasalah mencakup COL 3–5.
         </p>
     </div>
 
     <div>
-        <h2 class="judul-bagian">Distribusi Kolektibilitas</h2>
+        <h2 class="judul-bagian">Tahapan Pemantauan Pinjaman</h2>
 
         <dl class="legenda">
-            @foreach ($nilaiCol as $col => $nilai)
-                <div>
-                    <dt>COL {{ $col }}</dt>
-                    <dd>
-                        {{ $distribusiCol[$col] }} pinjaman
-                        — {{ format_rp($nilai) }}
-                    </dd>
-                </div>
-            @endforeach
+            <div>
+                <dt>00 · MBM</dt>
+                <dd>Belum waktunya membayar angsuran</dd>
+            </div>
+
+            <div>
+                <dt>01 · COL 1</dt>
+                <dd>Lancar</dd>
+            </div>
+
+            <div>
+                <dt>02 · COL 2</dt>
+                <dd>Tunggakan</dd>
+            </div>
+
+            <div>
+                <dt>03 · COL 3</dt>
+                <dd>Jatuh tempo · Evaluasi petugas</dd>
+            </div>
         </dl>
     </div>
-</section>
+</section>`
 
 {{-- PROYEKSI RISIKO DAN TREN TUNGGAKAN --}}
 <section class="panel utama reveal">

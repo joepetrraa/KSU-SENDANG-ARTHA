@@ -9,7 +9,7 @@
     </div>
     <form class="pencarian" method="GET" action="{{ route('anggota') }}">
             <a class="tombol" href="{{ route('anggota.create') }}">
-                + Tambah Anggota
+                 Tambah
             </a>
         <input class="lahan" type="search" name="q" value="{{ $cari }}" placeholder="Cari nama atau kode anggota…" aria-label="Cari anggota">
         <button class="tombol" type="submit">Cari</button>
