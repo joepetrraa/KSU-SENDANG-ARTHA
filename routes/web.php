@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,11 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PinjamanController;
+use App\Http\Controllers\AnggotaController;
 use App\Http\Controllers\AnggotaRegisterController;
 use App\Http\Controllers\AnggotaDashboardController;
 use App\Http\Controllers\AdminRegisterController;
-use App\Models\Anggota;
-use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,18 +33,6 @@ Route::get('/setup-admin', [AuthController::class, 'formSetupAdmin'])
 
 Route::post('/setup-admin', [AuthController::class, 'simpanSetupAdmin'])
     ->name('admin.setup.store');
-
-    /*
-|--------------------------------------------------------------------------
-| TAMBAH ANGGOTA BARU
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/anggota/tambah', [AnggotaController::class, 'create'])
-    ->name('anggota.create');
-
-Route::post('/anggota', [AnggotaController::class, 'store'])
-    ->name('anggota.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -84,6 +70,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/anggota', [DashboardController::class, 'anggota'])
         ->name('anggota');
+
+    // Tambah Anggota Baru
+    Route::get('/anggota/tambah', [AnggotaController::class, 'create'])
+        ->name('anggota.create');
+
+    Route::post('/anggota', [AnggotaController::class, 'store'])
+        ->name('anggota.store');
 
     Route::get('/prediksi', [DashboardController::class, 'prediksi'])
         ->name('prediksi');
